@@ -1,0 +1,9 @@
+Pillow>=10.0
+pillow-heif>=0.15 ; platform_machine != "aarch64"
+numpy>=1.24
+piexif>=1.1
+flask>=3.0
+PyYAML>=6.0
+# опционально, для `gpc clip` (на 3080 ставьте torch с CUDA-индексом):
+# torch
+# open_clip_torch

@@ -1,0 +1,39 @@
+# Скопируйте в config.yaml и поправьте пути под свою машину.
+# Windows: пути в стиле D:/photo-work/... (прямые слэши работают)
+paths:
+  archive: D:/photo-work/archive        # локальная копия библиотеки с NAS
+  takeout: D:/photo-work/takeout        # распакованный Takeout (после GPTH Neo)
+  inbox: D:/photo-work/archive/_from_google   # сюда доливается недостающее
+  quarantine: D:/photo-work/quarantine
+  showcase: D:/photo-work/showcase
+  state: D:/photo-work/state
+
+# Точные имена папок-альбомов из Takeout (см. вывод `gpc reconcile`)
+immune_albums: []
+#  - "Свадьба 2019"
+#  - "Лучшее"
+
+match:
+  time_tolerance_s: 2        # допуск времени съёмки при матчинге имя+время
+  phash_max_distance: 6      # Хэмминг для матчинга пережатых копий
+
+series:
+  max_gap_s: 60              # зазор между кадрами одной серии
+  phash_link_distance: 10    # визуальная связность внутри серии
+  min_group: 3               # минимум кадров, чтобы считать серией
+  keep_top: 1                # сколько оставить из обычной серии
+  keep_top_large: 2          # ...из большой серии
+  large_group: 6
+
+bad:                         # пороги проверьте через `gpc metrics`!
+  blur_sharpness_below: 25.0
+  dark_brightness_below: 28
+  bright_brightness_above: 232
+
+showcase:
+  max_pixels: 16000000       # эквивалент Storage saver: 16 Мп
+  jpeg_quality: 82
+
+review:
+  host: 127.0.0.1
+  port: 8878
