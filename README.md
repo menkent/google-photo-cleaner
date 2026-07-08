@@ -8,11 +8,21 @@
 
 ## Установка (Windows)
 
+Нужен только Python 3.10+ ([python.org](https://www.python.org/downloads/), галочка "Add to PATH"). Остальное — одной командой:
+
 ```powershell
 git clone <repo> && cd google-photo-cleaner
-python -m venv .venv && .venv\Scripts\activate
-pip install -r requirements.txt
-copy config.example.yaml config.yaml   # и поправить пути
+powershell -ExecutionPolicy Bypass -File setup.ps1
+```
+
+`setup.ps1` сам создаёт venv, ставит зависимости и скачивает в `tools\` преднастроенные
+GPTH Neo (+ портативный exiftool рядом с ним) и rclone — ничего вручную ставить не надо.
+Скрипт идемпотентен, повторный запуск ничего не ломает.
+
+Для `gpc clip` на видеокарте (качает ~3 ГБ torch с CUDA):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup.ps1 -Clip
 ```
 
 ## Порядок работы
@@ -24,8 +34,9 @@ copy config.example.yaml config.yaml   # и поправить пути
 3. Скопировать библиотеку фото с NAS на локальный SSD:
    `robocopy \\NAS\photo D:\photo-work\archive /E /DCOPY:DAT`
 4. Прогнать Takeout через [GPTH Neo](https://github.com/Xentraxx/GooglePhotosTakeoutHelper_Neo)
-   (пишет даты/GPS из JSON-сайдкаров в EXIF): режим альбомов — **duplicate-copy**.
-   Результат — в `D:\photo-work\takeout`.
+   (пишет даты/GPS из JSON-сайдкаров в EXIF; режим альбомов duplicate-copy уже зашит):
+   `.\run-gpth.ps1 D:\Downloads\Takeout` — на вход папка со скачанными zip'ами
+   (распаковывать не обязательно), результат кладётся в `paths.takeout` из config.yaml.
 5. **Тест rclone** (см. ниже) на 5–10 файлах — до любых удалений.
 
 ### 1. Сверка
@@ -71,10 +82,10 @@ python -m gpc report
 ### 5. Заливка
 
 ```powershell
-rclone copy D:\photo-work\showcase gphotos:upload --transfers 4 -P --log-file=upload.log
+tools\rclone\rclone.exe copy D:\photo-work\showcase gphotos:upload --transfers 4 -P --log-file=upload.log
 ```
 
-Настройка rclone: `rclone config` → `google photos` → свой OAuth client
+Настройка rclone (уже скачан setup-скриптом): `tools\rclone\rclone.exe config` → `google photos` → свой OAuth client
 ([Google Cloud Console](https://console.cloud.google.com): включить Photos Library API,
 создать OAuth client Desktop). Лимит API — 10 000 запросов/день: при десятках тысяч
 фото заливка растянется на 2–3 дня, rclone можно перезапускать — уже залитое он пропустит.

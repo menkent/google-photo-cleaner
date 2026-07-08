@@ -23,7 +23,8 @@ def run(con, cfg, batch_size=64):
     except ImportError as exc:
         raise SystemExit(
             f"clip: нет зависимости ({exc}). Установите: pip install torch open_clip_torch\n"
-            "(на Windows с 3080: pip install torch --index-url https://download.pytorch.org/whl/cu124)"
+            "(на Windows: setup.ps1 -Clip, либо вручную "
+            "pip install torch --index-url https://download.pytorch.org/whl/cu126)"
         )
     device = "cuda" if torch.cuda.is_available() else (
         "mps" if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available() else "cpu"
